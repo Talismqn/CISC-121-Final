@@ -47,15 +47,20 @@ while running:
                 print("left click")
 
                 for polygon in pizza:
+                    intersect_points = []
                     for line in polygon.get_all_side_lines():
                         intersection = line_segment_intersection(slice_line, line)
-                        if intersection is not None:
-                            print(f"Line intersection: {intersection}")
+                        print(f"Slice line: {slice_line} - Line intersection: {intersection}")
+                        if intersection is not None and not intersect_points.__contains__(intersection):
+                            intersect_points.append(intersection)
+                    intersect_points = tuple(intersect_points)
+                    polygon.slice(pizza, intersect_points)
+
 
             if event.button == 3:
                 print("right click")
 
-                print(pizza[0].get_all_side_lines())
+                print(line_segment_intersection(slice_line, pizza[0].get_side_line(0, 1)))
 
 
     # fill the screen with a color to wipe away anything from last frame

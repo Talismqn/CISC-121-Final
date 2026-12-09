@@ -1,4 +1,5 @@
 import pygame
+from random import randint
 from pygame import Vector2
 from pygame.color import Color
 
@@ -17,6 +18,7 @@ class Polygon:
         self.vertices = [Vector2(pos) for pos in corners]
         self.colour = Color(colour)
         self.surface = pygame.Surface
+        self.new_poly = []
 
     def draw(self, screen: pygame.Surface):
         pygame.draw.polygon(screen, self.colour, [pos for pos in self.vertices])
@@ -25,7 +27,7 @@ class Polygon:
 
     def draw_lines(self, screen: pygame.Surface):
         for line in self.get_all_side_lines():
-            pygame.draw.line(screen, (0, 0, 0), line[0], line[1], 3)
+            pygame.draw.line(screen, Color(0, 0, 0), line[0], line[1], 3)
 
     def is_valid_side(self, start: int, end: int):
         # not sure how to explain this without an example.
@@ -35,9 +37,8 @@ class Polygon:
 
     def get_side_line(self, start: int, end: int):
         # returns the start/end points of a line, in the form of ((x1,y1), (x2,y2))
-        if not self.is_valid_side(start, end):
-            print("kill yourself thats not a valid side. im going to crash now")
-            return None
+
+        assert self.is_valid_side(start, end), "kill yourself thats not a valid side. im going to crash now"
 
         return self.vertices[start], self.vertices[end]
 
@@ -50,17 +51,66 @@ class Polygon:
 
         return lines
 
-
-    def slice(self, parent: list, intersect_points: list[tuple], screen: pygame.Surface):
-        if not parent.__contains__(self):
+    def slice(self, parent: list, intersect_points: tuple):
+        if not parent.__contains__(self):  # this should never happen why would it even
             print("AHHH")
             return
 
-        # for now, just draw a line between the intersect points
-        pygame.draw.line(screen, Color(255, 0, 0), intersect_points[0], intersect_points[1], 2)
+        self.new_poly = []
+        print(f"Intersect points for this polygon: {intersect_points}")
+        if len(intersect_points) < 2:
+            return
 
-    def slice_recursion(self):
-        pass
+        # ok im pretty proud of myself for figuring this out check out this RECURSIVE FUNCTION ⚠ ⚠ ⚠
+        self.slice_recursion(0, intersect_points)
+        print(self.new_poly)
+
+        # remove the original polygon from the list. get rid of it! despicable me goodbye gif
+        parent.append(Polygon(self.new_poly, (randint(0, 255), randint(0, 255), randint(0, 255))))
+        parent.remove(self)
+
+    def slice_recursion(self, i: int, slice_line: tuple):
+        # base case: original polygon has been looped around, or a 4-sided polygon has been created
+        if self.new_poly.__contains__(self.vertices[i]):
+            print("end: self.new_poly.__contains__(self.vertices[i])")
+            return
+        if len(self.new_poly) >= len(self.vertices):
+            print("end: len(self.new_poly) >= len(self.vertices)")
+            return
+
+        # i is the INDEX of the current vertex. direction is 1 if it is checking the next vertex, or -1 if it is checking the previous.
+        line = self.get_side_line(i, (i + 1) % len(self.vertices))
+
+        self.new_poly.append(self.vertices[i])
+        print(f"a: {i}")
+
+        intersect_point = line_segment_intersection(line, slice_line)
+        print(intersect_point)
+
+        if intersect_point is not None:
+            print("line broken by the slice line")
+            # add the first intersect point to the new polygon
+            if self.new_poly.__contains__(intersect_point):
+                print("self.new_poly.__contains__(intersect_point)")
+            else:
+                print("added intersect point")
+                self.new_poly.append(intersect_point)
+
+            # add the second intersect point to the new polygon (ORDER IMPORTANT)
+            if intersect_point == slice_line[0]:
+                print("added p2")
+                self.new_poly.append(slice_line[1])
+            if intersect_point == slice_line[1]:
+                print("added p1")
+                self.new_poly.append(slice_line[0])
+            #else:
+                #print("This shouldn't happen")
+
+            self.slice_recursion((i+3) % len(self.vertices), slice_line)
+        else:
+            print("unbroken line")
+            self.slice_recursion((i+1) % len(self.vertices), slice_line)  # recursive call
+
 
 class Plate:
     def __init__(self, center: tuple, size: tuple):
@@ -74,24 +124,25 @@ class Plate:
         screen.blit(self.surface, self.rect.topleft)
 
 def line_segment_intersection(line1: tuple[Vector2, Vector2], line2: tuple[Vector2, Vector2]):
-    (x1, y1), (x2, y2) = line1
-    (x3, y3), (x4, y4) = line2
+    u1, u2 = line1
+    v1, v2 = line2
+    # (x3, y3), (x4, y4) = line2
 
-    denominator = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+    denominator = (u1.x - u2.x) * (v1.y - v2.y) - (u1.y - u2.y) * (v1.x - v2.x)
 
     # if denominator = 0 then the lines have no POI. this should not happen
     if denominator == 0:
-        print("This should never happen")
+        print("This should never happen how did you make this happen")
         return None
 
     # whatever. go my linear algebra
-    t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denominator
-    u = -((x1 - x2) * (y1 - y3) - (y1 - y2) * (x1 - x3)) / denominator
+    t = ((u1.x - v1.x) * (v1.y - v2.y) - (u1.y - v1.y) * (v1.x - v2.x)) / denominator
+    u = -((u1.x - u2.x) * (u1.y - v1.y) - (u1.y - u2.y) * (u1.x - v1.x)) / denominator  # (u1.y - y3) - (y1 - y2) * (x1 - x3)) / denominator
 
     # Check if the intersection falls within both line segments (0 <= t <= 1 and 0 <= u <= 1)
     if 0 <= t <= 1 and 0 <= u <= 1:
-        intersect_x = x1 + t * (x2 - x1)
-        intersect_y = y1 + t * (y2 - y1)
+        intersect_x = u1.x + t * (u2.x - u1.x)
+        intersect_y = u1.y + t * (u2.y - u1.y)
         return Vector2(intersect_x, intersect_y)
 
     # otherwise they dont intersect
