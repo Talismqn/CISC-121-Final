@@ -1,8 +1,8 @@
 import pygame
-import dataclasses
 from pygame import Vector2, Color
-from shapely import Polygon
-from random import randint
+
+# i'm... admittedly not sure why i made a whole class for this.
+# no reason to change it now, i guess. - dec. 11
 
 class Plate:
     def __init__(self, center: tuple, size: tuple):

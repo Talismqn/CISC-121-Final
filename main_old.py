@@ -3,6 +3,10 @@ from pygame import Color, Vector2
 from shapes_old import Polygon, Plate, line_segment_intersection
 from enum import Enum
 
+# -- READ ME --
+# this is old code that is not used in the final project.
+# i left it here to show some proof of process! also see: shapes_old.py.
+
 # pygame setup
 pygame.init()
 screen = pygame.display.set_mode((1280, 720))

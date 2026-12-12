@@ -3,6 +3,11 @@ from random import randint
 from pygame import Vector2
 from pygame.color import Color
 
+# -- READ ME --
+# this is old code that is not used in the final product. i'm keeping it here as proof of process
+# i originally didn't know Shapely existed as a library, so i was trying to do all the polygon math myself.
+# this didn't go well lol. the idea fell apart when i had to split a polygon into two.
+
 pygame.init()
 
 # while pygame is awesome with rects, it doesn't have ANYTHING for polygons.
