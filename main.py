@@ -25,7 +25,7 @@ fsb = "freesansbold.ttf"
 # sound effects
 sound_ui = mixer.Sound("audio/Button Click 1.wav")
 sound_slice = mixer.Sound("audio/Knife Attack Slash.wav")
-sound_slice.set_volume(0.7)
+sound_slice.set_volume(0.6)
 
 # slicing variables
 slice_dir = Vector2(1, 1)

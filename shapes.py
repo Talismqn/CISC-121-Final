@@ -2,7 +2,7 @@ import pygame
 from pygame import Vector2, Color
 
 # i'm... admittedly not sure why i made a whole class for this.
-# no reason to change it now, i guess. - dec. 11
+# no reason to change it now, i guess.
 
 class Plate:
     def __init__(self, center: tuple, size: tuple):

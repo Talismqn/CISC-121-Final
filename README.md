@@ -7,9 +7,9 @@ source code, import the folder into your code editor of choice (e.g. PyCharm, VS
 
 Use the mouse to aim where you want to slice. Use Left Click to slice the polygon, and Right Click to change aiming
 modes.
-- Static mode rotates the slice line around the centre of the polygon. Easier to use, but a bit boring. (Default)
+- Static mode rotates the slice line around the centre of the polygon. Easier to aim, but a bit boring. (Default)
 - Free mode centers the slice line on your mouse cursor and rotates it based on its velocity. Gives more freedom,
-but a little harder to use.
+but a little harder to aim.
 
 **Note:** Don't move the `Project.exe` file out of the folder it's in! If you really need to launch it from elsewhere,
 create a shortcut to the `.exe` and move *that* out of the folder. The program needs the scripts and audio files in
@@ -52,6 +52,17 @@ polygon's pieces. Seeing that update in real-time would be pretty cool.
 3. I think that improved visuals, such as actual images being cut up would be very cool to see. I'm not sure if that
 example is  something I could realistically do with Pygame, though, as Surface objects can only be axis-aligned
 rectangles.
+
+# Wins
+I think the things that I'm most proud of in this program are:
+1. Making the GUI classes by hand with no frame of reference. I completely freestyled them, and admittedly, it shows;
+but I'm still quite proud of making a GUI framework that is both functional and relatively easy to build off of.
+2. Making a modified quick sort algorithm that takes a list of tuples as input and sorts by the second value. While
+the implementation was admittedly simple, figuring out how to do it was something I was proud of, and I feel like it
+showcases my understanding of data types well.
+3. I'm quite happy with problem-solving the `split_and_separate()` function. While splitting a polygon is a one-liner
+thanks to Shapely, separating them used elements of linear algebra that I learned in MATH 110 this semester, and seeing
+my knowledge from two different courses coming together was very cool.
 
 # AI Acknowledgement / Programming Process
 
